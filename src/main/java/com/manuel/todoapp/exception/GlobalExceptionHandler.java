@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -91,5 +92,16 @@ public class GlobalExceptionHandler {
             return buildErrorResponse(status, message, errors);
         }
         return buildErrorResponse(status, message, null);
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidSortProperty(PropertyReferenceException ex) {
+        Map<String, String> errors = new HashMap<>();
+
+        String message = "Invalid request parameters";
+
+        errors.put("sort", "Invalid value '" + ex.getPropertyName() + "'");
+
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, message, errors);
     }
 }

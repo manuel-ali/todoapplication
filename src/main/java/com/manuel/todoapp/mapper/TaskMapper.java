@@ -4,6 +4,7 @@ import com.manuel.todoapp.dto.TaskRequest;
 import com.manuel.todoapp.dto.TaskResponse;
 import com.manuel.todoapp.model.Task;
 import com.manuel.todoapp.model.User;
+
 import org.springframework.stereotype.Component;
 
 import java.util.List;

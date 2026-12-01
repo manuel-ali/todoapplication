@@ -8,12 +8,14 @@ import com.manuel.todoapp.service.UserService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,10 +33,10 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<TaskResponse> getUserTasks(@AuthenticationPrincipal UserDetails userDetails) {
+    public Page<TaskResponse> getUserTasks(@AuthenticationPrincipal UserDetails userDetails, Pageable pageable) {
         User user = getUserByUserDetails(userDetails);
 
-        return taskService.getTasksByUser(user.getId());
+        return taskService.getTasksByUser(user.getId(), pageable);
     }
 
     @GetMapping("/{id}")

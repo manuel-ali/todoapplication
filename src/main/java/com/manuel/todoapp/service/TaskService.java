@@ -8,6 +8,9 @@ import com.manuel.todoapp.model.Task;
 import com.manuel.todoapp.model.User;
 import com.manuel.todoapp.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,10 +27,10 @@ public class TaskService {
         return taskMapper.toDtoFromEntity(taskList);
     }
 
-    public List<TaskResponse> getTasksByUser(Long userId) {
-        List<Task> taskList = taskRepository.findByUserId(userId);
+    public Page<TaskResponse> getTasksByUser(Long userId, Pageable pageable) {
+        Page<Task> taskPage = taskRepository.findByUserId(userId, pageable);
 
-        return taskMapper.toDtoFromEntity(taskList);
+        return taskPage.map(taskMapper::toDtoFromEntity);
     }
 
     public TaskResponse getTaskById(User user, Long id) {
