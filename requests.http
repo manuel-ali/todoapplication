@@ -62,3 +62,31 @@ Authorization: Bearer abc
 ### 7. Get Tasks with a real token with a changed letter
 GET {{baseUrl}}/tasks
 Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtYW51ZWxAdGVzdC5jb20iLCJpYXQiOjE3OTU1NTAzMTUsImV4cCI6MTc5NTYzNjcxNXa.a5nr7QGoP-SSjuKHEweefwbDQiAFU-uPVAg_mtdyCF5fowBqTqD6FR6HLSg3hPRM6z43falf3YPShWzbHDJi0w
+
+### 8. Get Tasks without filters
+GET {{baseUrl}}/tasks
+Authorization: Bearer {{login.response.body.token}}
+
+### 9. Get Tasks with status filter
+GET {{baseUrl}}/tasks?status=PENDING
+Authorization: Bearer {{login.response.body.token}}
+
+### 10. Get Tasks with priority filter
+GET {{baseUrl}}/tasks?priority=MEDIUM
+Authorization: Bearer {{login.response.body.token}}
+
+### 11. Get Tasks with status and priority filters
+GET {{baseUrl}}/tasks?status=PENDING&priority=HIGH
+Authorization: Bearer {{login.response.body.token}}
+
+### 12. Get Tasks with filters, pagination and sorting
+GET {{baseUrl}}/tasks?status=PENDING&priority=HIGH&page=0&size=10&sort=dueDate,desc
+Authorization: Bearer {{login.response.body.token}}
+
+### 13. Get Tasks with an invalid value filter
+GET {{baseUrl}}/tasks?status=URGENT
+Authorization: Bearer {{login.response.body.token}}
+
+### 14. Get Tasks with an invalid sort value
+GET {{baseUrl}}/tasks?sort=foo
+Authorization: Bearer {{login.response.body.token}}

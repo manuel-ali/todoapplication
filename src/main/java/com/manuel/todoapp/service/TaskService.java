@@ -2,33 +2,50 @@ package com.manuel.todoapp.service;
 
 import com.manuel.todoapp.dto.TaskRequest;
 import com.manuel.todoapp.dto.TaskResponse;
+import com.manuel.todoapp.exception.InvalidSortPropertyException;
 import com.manuel.todoapp.exception.ResourceNotFoundException;
 import com.manuel.todoapp.mapper.TaskMapper;
 import com.manuel.todoapp.model.Task;
+import com.manuel.todoapp.model.TaskPriority;
+import com.manuel.todoapp.model.TaskStatus;
 import com.manuel.todoapp.model.User;
 import com.manuel.todoapp.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class TaskService {
 
+    private static final Set<String> ALLOWED_SORT_PROPERTIES = Set.of("id", "title", "status", "priority", "dueDate", "createdAt");
+    
     private final TaskRepository taskRepository;
     private final TaskMapper taskMapper;
 
+    private void validateSort(Pageable pageable) {
+        for (Sort.Order order : pageable.getSort()) {
+            if (!ALLOWED_SORT_PROPERTIES.contains(order.getProperty())) {
+                throw new InvalidSortPropertyException(order.getProperty());
+            }
+        }
+    }
+
     public List<TaskResponse> getAllTasks() {
-        List <Task> taskList = taskRepository.findAll();
+        List<Task> taskList = taskRepository.findAll();
         return taskMapper.toDtoFromEntity(taskList);
     }
 
-    public Page<TaskResponse> getTasksByUser(Long userId, Pageable pageable) {
-        Page<Task> taskPage = taskRepository.findByUserId(userId, pageable);
+    public Page<TaskResponse> getTasksByUser(Long userId, TaskStatus status, TaskPriority priority, Pageable pageable) {
+        validateSort(pageable);
+
+        Page<Task> taskPage = taskRepository.findUserTasks(userId, status, priority, pageable);
 
         return taskPage.map(taskMapper::toDtoFromEntity);
     }

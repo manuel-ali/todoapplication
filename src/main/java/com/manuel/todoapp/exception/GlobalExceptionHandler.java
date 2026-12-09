@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -17,6 +16,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.manuel.todoapp.dto.ErrorResponse;
@@ -29,6 +29,12 @@ public class GlobalExceptionHandler {
         Instant timestamp = Instant.now();
 
         return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message, timestamp, errors));
+    }
+
+    private String acceptedValues(Class<?> enumClass) {
+        return Arrays.stream(enumClass.getEnumConstants())
+                .map(Object::toString)
+                .collect(Collectors.joining(", "));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
@@ -75,12 +81,7 @@ public class GlobalExceptionHandler {
             String errorMessage = "Invalid value '" + rejectedValue + "'.";
 
             if (invalidFormat.getTargetType().isEnum()) {
-                Object[] enumConstants = invalidFormat.getTargetType().getEnumConstants();
-
-                String acceptedValues = Arrays.stream(enumConstants)
-                        .map(Object::toString)
-                        .collect(Collectors.joining(", "));
-
+                String acceptedValues = acceptedValues(invalidFormat.getTargetType());
                 errorMessage += " Accepted values: " + acceptedValues;
             } else if (invalidFormat.getTargetType() == LocalDateTime.class) {
                 // dueDate is a LocalDateTime. Update this branch if its type changes.
@@ -94,13 +95,32 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(status, message, null);
     }
 
-    @ExceptionHandler(PropertyReferenceException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidSortProperty(PropertyReferenceException ex) {
+    @ExceptionHandler(InvalidSortPropertyException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidSortProperty(InvalidSortPropertyException ex) {
         Map<String, String> errors = new HashMap<>();
 
         String message = "Invalid request parameters";
 
-        errors.put("sort", "Invalid value '" + ex.getPropertyName() + "'");
+        errors.put("sort", "Invalid value '" + ex.getProperty() + "'");
+
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, message, errors);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRequestParameter(MethodArgumentTypeMismatchException ex) {
+        Map<String, String> errors = new HashMap<>();
+
+        String message = "Invalid request parameters";
+
+        String errorMessage = "Invalid value '" + ex.getValue() + "'.";
+        String errorKey = ex.getName();
+
+        if (ex.getRequiredType() != null && ex.getRequiredType().isEnum()) {
+            String acceptedValues = acceptedValues(ex.getRequiredType());
+            errorMessage += " Accepted values: " + acceptedValues;
+        }
+
+        errors.put(errorKey, errorMessage);
 
         return buildErrorResponse(HttpStatus.BAD_REQUEST, message, errors);
     }
