@@ -11,12 +11,16 @@ import com.manuel.todoapp.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import java.net.URI;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
 @RequiredArgsConstructor
@@ -27,11 +31,18 @@ public class TaskController {
     private final UserService userService;
 
     @PostMapping
-    public TaskResponse createTask(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<TaskResponse> createTask(@AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody TaskRequest taskRequest) {
         User user = getUserByUserDetails(userDetails);
 
-        return taskService.createTask(user, taskRequest);
+        TaskResponse response = taskService.createTask(user, taskRequest);
+
+        URI uri = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+
+        return ResponseEntity.created(uri).body(response);
     }
 
     @GetMapping

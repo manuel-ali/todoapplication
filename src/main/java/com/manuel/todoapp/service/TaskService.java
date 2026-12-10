@@ -25,7 +25,7 @@ import java.util.Set;
 public class TaskService {
 
     private static final Set<String> ALLOWED_SORT_PROPERTIES = Set.of("id", "title", "status", "priority", "dueDate", "createdAt");
-    
+
     private final TaskRepository taskRepository;
     private final TaskMapper taskMapper;
 
