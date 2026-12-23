@@ -36,7 +36,8 @@ public class User implements UserDetails {
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    private Role role =  Role.USER;
+    @Column(nullable = false)
+    private Role role = Role.USER;
 
     public String getDisplayUsername() {
         return username;

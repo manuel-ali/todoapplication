@@ -35,7 +35,7 @@ public class Task {
     private TaskPriority priority;
 
     @CreationTimestamp
-    @Column(updatable = false)
+    @Column(updatable = false, nullable = false)
     private LocalDateTime createdAt;
 
     private LocalDateTime dueDate;
